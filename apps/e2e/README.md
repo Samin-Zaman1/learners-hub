@@ -1,8 +1,8 @@
-﻿# Learners Hub: Test Automation Suite
+# Learners Hub: Test Automation Suite
 
 API, database and end-to-end UI tests for Learners Hub, written with **Playwright + TypeScript**.
 
-**132 tests Â· 19 spec files Â· 3 layers Â· 8 defects found: 7 open and tracked, 1 fixed with regression tests**
+**132 tests · 19 spec files · 3 layers · 8 defects found: 7 open and tracked, 1 fixed with regression tests**
 
 | Layer | What it proves | Tests |
 |---|---|---|
@@ -38,17 +38,17 @@ Also observed, not automated: `GET /api/health` hard-codes `"database": "connect
 
 ```
 apps/e2e/
-â”œâ”€â”€ playwright.config.ts   # 3 projects (api, db, ui), global setup/teardown, auto-starts the apps
-â”œâ”€â”€ support/
-â”‚   â”œâ”€â”€ fixtures.ts        # test.extend: anon, instructor, student, createUser, signInAs, db
-â”‚   â”œâ”€â”€ flows.ts           # business steps via the API (create course, enrol, assign task...), wrapped in test.step
-â”‚   â”œâ”€â”€ api-client.ts      # thin authenticated wrapper over Playwright's APIRequestContext
-â”‚   â”œâ”€â”€ db.ts              # pg pool with query / one / count helpers
-â”‚   â”œâ”€â”€ jwt.ts             # signs expired and forged JWTs for auth-guard tests
-â”‚   â”œâ”€â”€ test-data.ts       # unique, tagged test data (e2e.*@learnershub.test)
-â”‚   â””â”€â”€ global-setup.ts / global-teardown.ts / cleanup.ts
-â”œâ”€â”€ pages/                 # Page Object Model: LoginPage, SignupPage, EnrollPage, CoursesPage, TasksPage
-â””â”€â”€ tests/{api,db,ui}/
+├── playwright.config.ts   # 3 projects (api, db, ui), global setup/teardown, auto-starts the apps
+├── support/
+│   ├── fixtures.ts        # test.extend: anon, instructor, student, createUser, signInAs, db
+│   ├── flows.ts           # business steps via the API (create course, enrol, assign task...), wrapped in test.step
+│   ├── api-client.ts      # thin authenticated wrapper over Playwright's APIRequestContext
+│   ├── db.ts              # pg pool with query / one / count helpers
+│   ├── jwt.ts             # signs expired and forged JWTs for auth-guard tests
+│   ├── test-data.ts       # unique, tagged test data (e2e.*@learnershub.test)
+│   └── global-setup.ts / global-teardown.ts / cleanup.ts
+├── pages/                 # Page Object Model: LoginPage, SignupPage, EnrollPage, CoursesPage, TasksPage
+└── tests/{api,db,ui}/
 ```
 
 Key decisions:

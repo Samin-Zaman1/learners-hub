@@ -2,12 +2,12 @@
 
 API, database and end-to-end UI tests for Learners Hub, written with **Playwright + TypeScript**.
 
-**126 tests · 17 spec files · 3 layers · 8 open defects found and tracked**
+**131 tests · 19 spec files · 3 layers · 8 defects found: 7 open and tracked, 1 fixed with regression tests**
 
 | Layer | What it proves | Tests |
 |---|---|---|
-| **API** (`tests/api`) | HTTP contract: status codes, response bodies, error messages, role and ownership rules | 77 |
-| **DB** (`tests/db`) | What the API actually persisted, checked with SQL: hashing, soft deletes, cascades, audit fields, constraints | 19 |
+| **API** (`tests/api`) | HTTP contract: status codes, response bodies, error messages, role and ownership rules | 81 |
+| **DB** (`tests/db`) | What the API actually persisted, checked with SQL: hashing, soft deletes, cascades, audit fields, constraints | 20 |
 | **UI** (`tests/ui`) | Real user flows in Chromium: login, signup, route protection, enrolment, tasks, plus network-mocked states | 30 |
 
 ## Defects found by this suite
@@ -19,13 +19,18 @@ Run them with `npm run test:known-bugs`.
 | Severity | Defect | Test |
 |---|---|---|
 | Critical | Public signup accepts `role: "ADMIN"`: anyone can create an admin account | `api/known-bugs.spec.ts` |
-| Critical | A student can award themselves points: `PATCH /student/tasks/:id` saves any field sent (`points`, `feedback`, `gradedBy`) | `api/known-bugs.spec.ts` |
 | Critical | **My Courses crashes** ("Objects are not valid as a React child") once a student is enrolled in any course | `ui/enroll.spec.ts` |
 | High | The Tasks page never lists tasks: the UI expects `submission.task.*`, but the API returns a flat object | `ui/tasks.spec.ts` |
 | Medium | Graded work disappears from student statistics (status `GRADED` isn't counted as completed or graded) | `api/known-bugs.spec.ts` |
 | Medium | A student opening `/instructor` isn't redirected: the page's loading/error returns bypass `RoleGuard` | `ui/route-protection.spec.ts` |
 | Low | Signup with an unknown role returns a 500 with Prisma internals instead of a 400 | `api/known-bugs.spec.ts` |
 | Low | The enrol preview shows Instructor "N/A": the UI reads `instructor.email`, but the API sends a string | `ui/enroll.spec.ts` |
+
+### Fixed
+
+| Defect | Fix | Regression tests |
+|---|---|---|
+| LH-1 ([#3](https://github.com/Samin-Zaman1/learners-hub/issues/3)): a student could award themselves points. `PATCH /student/tasks/:id` saved any field sent (`points`, `feedback`, `gradedBy`) | The DTO is now a validated class, so grading fields get a 400 | `api/student-grading.spec.ts`, `db/student-grading.db.spec.ts` (`npx playwright test --grep @LH-1`) |
 
 Also observed, not automated: `GET /api/health` hard-codes `"database": "connected"`, so it reports healthy while the DB is down.
 

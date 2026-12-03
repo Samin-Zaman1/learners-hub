@@ -31,27 +31,6 @@ test.describe('Known bugs', { tag: '@known-bug' }, () => {
   );
 
   test(
-    'a student cannot award themselves points',
-    {
-      annotation: {
-        type: 'bug',
-        description:
-          'CRITICAL: PATCH /student/tasks/:id spreads the request body straight into the update, ' +
-          'so a student can send { points, grade, feedback, gradedBy } and grade their own work.',
-      },
-    },
-    async ({ instructor, student }) => {
-      test.fail();
-      const { submissionId } = await courseWithAssignedTask(instructor, student, { maxPoints: 10 });
-
-      await student.api.patch(`/student/tasks/${submissionId}`, { points: 999, feedback: 'Perfect!' });
-
-      const [task] = await (await student.api.get('/student/tasks')).json();
-      expect(task.points).toBeNull();
-    },
-  );
-
-  test(
     'graded tasks are counted in the student statistics',
     {
       annotation: {

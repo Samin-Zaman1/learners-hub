@@ -1,8 +1,19 @@
 import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
-import { PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient } from '@prisma/client';
+import { IsIn, IsNumber, IsOptional } from 'class-validator';
 
-export interface UpdateSubmissionDto {
+/**
+ * What a student may change on their own submission. This must be a class, not an interface:
+ * the global ValidationPipe (whitelist + forbidNonWhitelisted) only sees classes at runtime, so
+ * with an interface every field in the body, including points and feedback, got through (LH-1).
+ */
+export class UpdateSubmissionDto {
+  @IsOptional()
+  @IsIn(['PENDING', 'IN_PROGRESS', 'COMPLETED'])
   status?: 'PENDING' | 'IN_PROGRESS' | 'COMPLETED';
+
+  @IsOptional()
+  @IsNumber()
   progress?: number;
 }
 
@@ -168,7 +179,10 @@ export class StudentTaskService {
     }
 
     // If marking as COMPLETED, set progress to 100 and record submission time
-    const dataToUpdate: any = { ...updateData };
+    // Copy only the allowed fields, so nothing else from the request can reach the database
+    const dataToUpdate: Prisma.TaskSubmissionUpdateInput = {};
+    if (updateData.status !== undefined) dataToUpdate.status = updateData.status;
+    if (updateData.progress !== undefined) dataToUpdate.progress = updateData.progress;
     if (updateData.status === 'COMPLETED') {
       dataToUpdate.progress = 100;
       dataToUpdate.submittedAt = new Date();

@@ -113,6 +113,15 @@ test.describe('Tasks: student progress', () => {
     });
   }
 
+  test('rejects a non-integer progress with a 400, not a database error', async ({ instructor, student }) => {
+    const { submissionId } = await courseWithAssignedTask(instructor, student);
+
+    const response = await student.api.patch(`/student/tasks/${submissionId}`, { progress: 50.5 });
+
+    expect(response.status()).toBe(400);
+    expect((await response.json()).message).toContain('progress must be an integer number');
+  });
+
   test('completing a task sets progress to 100 and records when', async ({ instructor, student }) => {
     const { submissionId } = await courseWithAssignedTask(instructor, student);
 

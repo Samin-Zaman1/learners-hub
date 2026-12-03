@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
 import { Prisma, PrismaClient } from '@prisma/client';
-import { IsIn, IsNumber, IsOptional } from 'class-validator';
+import { IsIn, IsInt, IsOptional } from 'class-validator';
 
 /**
  * What a student may change on their own submission. This must be a class, not an interface:
@@ -13,7 +13,7 @@ export class UpdateSubmissionDto {
   status?: 'PENDING' | 'IN_PROGRESS' | 'COMPLETED';
 
   @IsOptional()
-  @IsNumber()
+  @IsInt() // the column is an Int
   progress?: number;
 }
 

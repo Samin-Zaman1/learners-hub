@@ -11,7 +11,8 @@ import {
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../jwt-auth.guard';
 import { StudentTaskService } from './student-task.service';
-import type { UpdateSubmissionDto } from './student-task.service';
+// A value import (not `import type`), so ValidationPipe can read the DTO's metadata at runtime
+import { UpdateSubmissionDto } from './student-task.service';
 
 @Controller('student')
 @UseGuards(JwtAuthGuard)

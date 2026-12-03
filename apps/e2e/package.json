@@ -1,0 +1,28 @@
+{
+  "name": "learners-hub-e2e",
+  "version": "1.0.0",
+  "description": "API, database and UI automation for Learners Hub (Playwright)",
+  "scripts": {
+    "test": "playwright test",
+    "test:api": "playwright test --project=api",
+    "test:db": "playwright test --project=db",
+    "test:ui": "playwright test --project=ui",
+    "test:headed": "playwright test --project=ui --headed",
+    "test:known-bugs": "playwright test --grep @known-bug",
+    "test:no-known-bugs": "playwright test --grep-invert @known-bug",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "dotenv": "^18.0.10",
+    "pg": "^8.23.1",
+    "typescript": "^7.0.2"
+  }
+}

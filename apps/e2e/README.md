@@ -2,11 +2,11 @@
 
 API, database and end-to-end UI tests for Learners Hub, written with **Playwright + TypeScript**.
 
-**132 tests · 19 spec files · 3 layers · 8 defects found: 7 open and tracked, 1 fixed with regression tests**
+**134 tests · 20 spec files · 3 layers · 8 defects found: 7 open and tracked, 1 fixed with regression tests**
 
 | Layer | What it proves | Tests |
 |---|---|---|
-| **API** (`tests/api`) | HTTP contract: status codes, response bodies, error messages, role and ownership rules | 82 |
+| **API** (`tests/api`) | HTTP contract: status codes, response bodies, error messages, role and ownership rules | 84 |
 | **DB** (`tests/db`) | What the API actually persisted, checked with SQL: hashing, soft deletes, cascades, audit fields, constraints | 20 |
 | **UI** (`tests/ui`) | Real user flows in Chromium: login, signup, route protection, enrolment, tasks, plus network-mocked states | 30 |
 

@@ -15,6 +15,8 @@
     "start": "concurrently -n api,web \"npm run start:api\" \"npm run start:web\"",
     "start:api": "npm run start:prod --prefix apps/api",
     "start:web": "npm run start --prefix apps/web",
+    "perf:smoke": "k6 run apps/performance/health.js",
+    "perf:load": "k6 run apps/performance/load.js",
     "prisma:generate": "npm run prisma:generate --prefix apps/api",
     "prisma:migrate": "npm run prisma:migrate --prefix apps/api",
     "prisma:studio": "npm run prisma:studio --prefix apps/api",

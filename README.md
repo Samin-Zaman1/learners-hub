@@ -86,6 +86,19 @@ Run from the repo root:
 | `npm run lint` | Lint both apps |
 | `npm run prisma:migrate` | Apply pending migrations (`migrate deploy`) |
 | `npm run prisma:studio` | Browse the database |
+| `npm run perf:smoke` | k6 smoke test: 10 users on the health check for 20 s |
+| `npm run perf:load` | k6 load test: ramps to 600 users reading their enrolled courses |
+
+## Performance testing (k6)
+
+Two [k6](https://k6.io) scripts in [`apps/performance/`](apps/performance/), run against a local API (`npm run dev:api`, database seeded). Both must keep 95% of requests under 500 ms with under 1% errors.
+
+| Script | Load | Local result |
+|---|---|---|
+| `health.js` | 10 users for 20 s on `GET /health` | p95 1 ms, 0 errors |
+| `load.js` | ramps 100 -> 300 -> 600 users over 1 minute on `GET /courses/enrolled`, logged in as a seeded student | about 1,950 requests/s, p95 121 ms, 0 errors |
+
+Point them elsewhere with `k6 run -e BASE_URL=... -e EMAIL=... -e PASSWORD=... apps/performance/load.js`.
 
 ## API testing (Postman)
 

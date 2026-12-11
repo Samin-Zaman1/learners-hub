@@ -1,0 +1,83 @@
+name: E2E tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  playwright:
+    name: Playwright (api, db, ui)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: learnershub_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      CI: true
+      # A throwaway database that only lives for this job
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/learnershub_test
+      # Test-only secret; the auth-guard tests sign tokens with the same value
+      JWT_SECRET: ci-only-jwt-secret
+      CLIENT_ORIGIN: http://localhost:3000
+      NEXT_PUBLIC_API_URL: http://localhost:4000/api
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            apps/api/package-lock.json
+            apps/web/package-lock.json
+            apps/e2e/package-lock.json
+
+      - name: Install dependencies
+        run: |
+          npm ci --prefix apps/api
+          npm ci --prefix apps/web
+          npm ci --prefix apps/e2e
+
+      - name: Apply database migrations
+        working-directory: apps/api
+        run: npx prisma migrate deploy
+
+      - name: Install Chromium
+        working-directory: apps/e2e
+        run: npx playwright install --with-deps chromium
+
+      - name: Typecheck tests
+        working-directory: apps/e2e
+        run: npm run typecheck
+
+      # playwright.config.ts starts the API and web app itself (webServer)
+      - name: Run Playwright tests
+        working-directory: apps/e2e
+        run: npx playwright test
+
+      - name: Upload HTML report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: apps/e2e/playwright-report/
+          retention-days: 14
